@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -47,15 +48,18 @@ async def lifespan(_app: FastAPI):
     finally:
         db.close()
 
-    monitor_task = asyncio.create_task(_background_watchlist_loop())
+    monitor_task = None
+    if os.getenv("VERCEL") != "1":
+        monitor_task = asyncio.create_task(_background_watchlist_loop())
     try:
         yield
     finally:
-        monitor_task.cancel()
-        try:
-            await monitor_task
-        except asyncio.CancelledError:
-            pass
+        if monitor_task is not None:
+            monitor_task.cancel()
+            try:
+                await monitor_task
+            except asyncio.CancelledError:
+                pass
 
 
 app = FastAPI(
