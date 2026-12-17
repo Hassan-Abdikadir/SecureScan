@@ -316,24 +316,24 @@ export function Layout({ children }: { children: ReactNode }) {
         {/* Top Command Header */}
         <header className="no-print border-b border-white/[0.08] bg-[#060c1b]/85 px-4 py-4 backdrop-blur-xl sm:px-8">
           <div className="mx-auto max-w-7xl space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 xl:flex-nowrap">
+              <div className="flex min-w-0 items-start gap-2.5">
                 <button
                   onClick={() => setMobileOpen(true)}
-                  className="mt-1 rounded-xl border border-white/15 bg-slate-900 p-2 text-slate-200 lg:hidden"
+                  className="mt-0.5 rounded-xl border border-white/15 bg-slate-900 p-2 text-slate-200 lg:hidden"
                 >
                   <Menu className="h-5 w-5" />
                 </button>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="bg-gradient-to-r from-white via-sky-100 to-cyan-200 bg-clip-text font-display text-2xl font-extrabold tracking-tight text-transparent sm:text-[26px]">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="truncate bg-gradient-to-r from-white via-sky-100 to-cyan-200 bg-clip-text font-display text-lg font-extrabold tracking-tight text-transparent sm:text-xl 2xl:text-2xl">
                       {t('cmd_title')}
                     </h1>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                    <span className="inline-flex shrink-0 items-center rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                       {t('authorized_owner')}
                     </span>
                   </div>
-                  <p className="mt-1 text-[13px] text-slate-300">
+                  <p className="mt-0.5 truncate text-xs text-slate-300">
                     Passive &amp; defensive posture assessment for{' '}
                     <span className="font-mono font-medium text-cyan-300">
                       {activeReport ? activeReport.target_url : 'no target selected yet'}
@@ -342,58 +342,62 @@ export function Layout({ children }: { children: ReactNode }) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCmdOpen(true)}
-                  title="Open Command Palette (Ctrl+K)"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2.5 font-mono text-xs font-semibold text-slate-300 transition hover:border-cyan-400/50 hover:text-white"
-                >
-                  <Command className="h-3.5 w-3.5 text-cyan-300" />
-                  <span className="hidden sm:inline">Ctrl+K</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2.5 font-mono text-xs font-semibold text-amber-300 transition hover:border-cyan-400/50"
-                >
-                  {theme === 'dark' ? (
-                    <Sun className="h-4 w-4 text-amber-300" />
-                  ) : (
-                    <Moon className="h-4 w-4 text-sky-600" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleLang}
-                  title="Switch English / Somali"
-                  className="rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2.5 font-mono text-xs font-bold text-cyan-200 transition hover:border-cyan-400/50"
-                >
-                  {lang.toUpperCase()}
-                </button>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {/* Compact Segmented Utility Pill (Cmd+K | Theme | Lang) */}
+                <div className="inline-flex items-center rounded-xl border border-white/15 bg-slate-900/90 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setCmdOpen(true)}
+                    aria-label="Command Palette (Ctrl+K)"
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
+                  >
+                    <Command className="h-3.5 w-3.5 text-cyan-300" />
+                    <span className="hidden 2xl:inline">Ctrl+K</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+                    className="inline-flex items-center rounded-lg px-2 py-1.5 transition hover:bg-white/[0.06]"
+                  >
+                    {theme === 'dark' ? (
+                      <Sun className="h-3.5 w-3.5 text-amber-300" />
+                    ) : (
+                      <Moon className="h-3.5 w-3.5 text-sky-600" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleLang}
+                    aria-label="Switch Language"
+                    className="rounded-lg px-2 py-1.5 font-mono text-[11px] font-bold text-cyan-200 transition hover:bg-white/[0.06]"
+                  >
+                    {lang.toUpperCase()}
+                  </button>
+                </div>
+
                 <button
                   onClick={() => activeReport && exportExecutivePdf(activeReport)}
                   disabled={!activeReport}
-                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-2.5 text-[13px] font-semibold text-emerald-200 transition hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  <FileDown className="h-4 w-4" />
-                  {t('pdf_report')}
+                  <FileDown className="h-3.5 w-3.5" />
+                  <span>{t('pdf_report')}</span>
                 </button>
                 <button
                   onClick={exportActiveReport}
                   disabled={!activeReport}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-slate-900/90 px-3.5 py-2.5 text-[13px] font-semibold text-slate-100 transition hover:border-cyan-400/50 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:border-cyan-400/50 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  <Download className="h-4 w-4 text-cyan-300" />
-                  {t('export_json')}
+                  <Download className="h-3.5 w-3.5 text-cyan-300" />
+                  <span>{t('export_json')}</span>
                 </button>
                 <button
                   onClick={openScanModal}
-                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 px-4 py-2.5 text-[13px] font-bold text-slate-950 shadow-[0_0_28px_-6px_rgba(6,182,212,0.8)] transition hover:scale-[1.02] hover:brightness-110"
+                  className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-[0_0_24px_-6px_rgba(6,182,212,0.8)] transition hover:scale-[1.02] hover:brightness-110"
                 >
-                  <Radar className="h-4 w-4 transition-transform group-hover:rotate-45" />
-                  {t('run_scan')}
+                  <Radar className="h-3.5 w-3.5 transition-transform group-hover:rotate-45" />
+                  <span>{t('run_scan')}</span>
                 </button>
               </div>
             </div>
