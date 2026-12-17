@@ -25,6 +25,9 @@ const LandingSecurityPage = lazy(() =>
 const LandingAboutPage = lazy(() =>
   import('./pages/LandingAboutPage').then((m) => ({ default: m.LandingAboutPage })),
 )
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+)
 
 // Authenticated Command Center Pages (lazy-loaded)
 const DashboardPage = lazy(() =>
@@ -131,7 +134,7 @@ export function App() {
                 <Route path="/scan" element={<ProtectedShell><NewScanPage /></ProtectedShell>} />
                 <Route path="/reports/:scanId" element={<ProtectedShell><ReportPage /></ProtectedShell>} />
 
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<PublicLayout><NotFoundPage /></PublicLayout>} />
               </Routes>
             </Suspense>
           </BrowserRouter>

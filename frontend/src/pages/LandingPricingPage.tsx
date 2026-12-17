@@ -1,13 +1,52 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Sparkles, ArrowRight } from 'lucide-react'
+import { CheckCircle2, Sparkles, ArrowRight, ChevronDown, HelpCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../context/LanguageContext'
 import { cn } from '../lib/cn'
 
 export function LandingPricingPage() {
   const { user } = useAuth()
+  const { lang } = useLang()
+  const isSo = lang === 'so'
   const [annual, setAnnual] = useState(true)
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
   const dest = user ? '/dashboard' : '/login'
+
+  const faqs = [
+    {
+      q: isSo
+        ? 'SecureScan ma yahay mid sharci ah oo aan waxyeello u gaysan website-ka?'
+        : 'Is SecureScan 100% legal, passive, and safe for production websites?',
+      a: isSo
+        ? 'Haa. SecureScan wuxuu fuliyaa oo keliya passive HTTP GET/OPTIONS, TLS handshake, iyo DNS DoH lookups. Ma jiro wax fuzzing, brute-force, ama exploit payload ah, wuxuuna leeyahay SSRF guardrail xidha private IPs.'
+        : 'Yes. SecureScan only performs passive HTTP GET/OPTIONS, TLS handshakes, and DNS-over-HTTPS queries. It never sends exploits, fuzzing, or brute-force payloads, and blocks private/loopback IPs by default.',
+    },
+    {
+      q: isSo
+        ? 'Ma ku degsan karaa server-kayga gaarka ah ama Vercel + Supabase?'
+        : 'Can I self-host SecureScan or deploy it on Vercel + Supabase?',
+      a: isSo
+        ? 'Haa! Mashruucu wuxuu diyaar u yahay Docker Compose (self-hosting) iyo sidoo kale Vercel + Supabase PostgreSQL oo leh SQL migration diyaar ah.'
+        : 'Absolutely. SecureScan ships with production Dockerfiles for self-hosting as well as native Vercel Serverless + Supabase PostgreSQL configuration out of the box.',
+    },
+    {
+      q: isSo
+        ? 'Sidee bay u shaqaysaa GitHub CI/CD & SARIF 2.1.0?'
+        : 'How does GitHub Code Scanning (SARIF 2.1.0) integration work?',
+      a: isSo
+        ? 'Baaritaan kasta waxaad ka soo dejisan kartaa fayl SARIF 2.1.0 ah (ama API endpoint-ka /scans/{id}/sarif) si toos ahna ugu xidhi kartaa GitHub Security tab.'
+        : 'Every scan can be exported in standard SARIF 2.1.0 format via the UI or /api/v1/scans/{id}/sarif endpoint and uploaded straight into GitHub Code Scanning.',
+    },
+    {
+      q: isSo
+        ? 'Ma keydisaan Cookies-ka ama sirta dadka?'
+        : 'Does SecureScan store sensitive session cookies or credentials?',
+      a: isSo
+        ? 'Maya. Dhammaan qiimayaasha Set-Cookie waa la qariyaa (redacted) ka hor intaan la keydin, waxaana la keydiyaa oo keliya calaamadaha amniga sida Secure, HttpOnly, iyo SameSite.'
+        : 'Never. All Set-Cookie values are strictly redacted before persistence — only defensive security attributes (Secure, HttpOnly, SameSite) are evaluated.',
+    },
+  ]
 
   const plans = [
     {
@@ -150,6 +189,50 @@ export function LandingPricingPage() {
           </div>
         ))}
       </div>
+      {/* Interactive FAQ Accordion */}
+      <section className="mx-auto mt-20 max-w-4xl space-y-6">
+        <div className="text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-cyan-200">
+            <HelpCircle className="h-3.5 w-3.5" /> FAQ
+          </span>
+          <h2 className="mt-3 font-display text-3xl font-extrabold text-white">
+            {isSo ? 'Su’aalaha Inta Badan La Isweydiiyo' : 'Frequently Asked Questions'}
+          </h2>
+        </div>
+
+        <div className="space-y-3">
+          {faqs.map((item, idx) => {
+            const isOpen = openFaq === idx
+            return (
+              <div
+                key={item.q}
+                className="glass-panel overflow-hidden rounded-2xl border border-white/10 transition"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
+                >
+                  <span className="font-display text-sm font-bold text-white sm:text-base">
+                    {item.q}
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'h-4 w-4 shrink-0 text-cyan-300 transition-transform duration-200',
+                      isOpen && 'rotate-180',
+                    )}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="border-t border-white/[0.06] px-6 py-4 text-sm leading-relaxed text-slate-300">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </section>
     </div>
   )
 }

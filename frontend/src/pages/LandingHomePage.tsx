@@ -432,6 +432,81 @@ server_tokens off;`}
         </div>
       </section>
 
+      {/* ================= TELEMETRY BENCHMARKS STRIP ================= */}
+      <section className="relative z-10 mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+        <div className="glass-panel grid grid-cols-2 gap-4 rounded-3xl p-5 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { val: '8', label: isSo ? 'OWASP Headers' : 'OWASP Headers', accent: 'text-cyan-300' },
+            { val: 'TLS 1.3', label: isSo ? 'Cert & SANs' : 'Cert & SANs', accent: 'text-emerald-300' },
+            { val: '< 2s', label: isSo ? 'Baaritaan Passive' : 'Passive Audit', accent: 'text-sky-300' },
+            { val: 'SARIF', label: 'GitHub CI/CD', accent: 'text-purple-300' },
+            { val: '5-Stack', label: isSo ? 'Xalka Code-ka' : 'Patch Playbooks', accent: 'text-amber-300' },
+            { val: '0%', label: isSo ? 'Weerar / Intrusion' : 'Intrusive Payloads', accent: 'text-emerald-400' },
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-white/[0.06] bg-slate-950/60 px-3 py-3 text-center">
+              <div className={cn('font-display text-xl font-extrabold', stat.accent)}>{stat.val}</div>
+              <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ================= BUILT FOR EVERY TEAM (USE CASES) ================= */}
+      <section className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-cyan-300">
+              {isSo ? 'YAA ISTICMAALA SECURESCAN?' : 'BUILT FOR MODERN TEAMS'}
+            </span>
+            <h2 className="mt-2 font-display text-3xl font-extrabold text-white">
+              {isSo ? 'Loogu Talagalay Kooxaha Amniga & Injineerada' : 'Engineered for Every Defensive Role'}
+            </h2>
+          </div>
+          <Link
+            to="/features"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-cyan-300 hover:underline"
+          >
+            {isSo ? 'Eeg Dhammaan 9-ka Engine' : 'Explore all 9 engines'} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            {
+              role: 'DevSecOps & CI/CD',
+              badge: 'SARIF 2.1.0',
+              desc: isSo
+                ? 'Ku xidh GitHub Code Scanning si deploy walba loo hubiyo headers-ka, TLS-ka, iyo API posture-ka.'
+                : 'Plug SARIF exports and live SVG security badges directly into GitHub Actions and pull requests.',
+            },
+            {
+              role: 'SaaS Founders & CTOs',
+              badge: '24/7 Watchlist',
+              desc: isSo
+                ? 'Hel ogeysiis degdeg ah (Slack/Discord) haddii shahaadada SSL dhacayso ama score-ku hoos u dhaco.'
+                : 'Get instant Slack/Discord webhook alerts before SSL certificates expire or posture grades regress.',
+            },
+            {
+              role: 'Compliance & Auditors',
+              badge: 'Executive PDF',
+              desc: isSo
+                ? 'Soo saar warbixin PDF ah oo qurux badan oo leh OWASP Top 10, CWE IDs, iyo SOC 2 audit trails.'
+                : 'Generate board-ready colored PDF reports mapped to OWASP Top 10, CWE IDs, and immutable audit logs.',
+            },
+          ].map((u) => (
+            <div key={u.role} className="glass-panel glass-panel-hover rounded-3xl p-6">
+              <span className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-cyan-200">
+                {u.badge}
+              </span>
+              <h3 className="mt-3 font-display text-lg font-bold text-white">{u.role}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">{u.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ================= CREATOR SPOTLIGHT & FINAL CTA ================= */}
       <section className="relative z-10 mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
         <div className="glass-panel relative overflow-hidden rounded-3xl border border-cyan-400/35 p-8 sm:p-12">

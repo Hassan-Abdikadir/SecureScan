@@ -158,7 +158,8 @@ html.light aside > div {
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
 
-html.light header {
+html.light header,
+html.light footer {
   background-color: rgba(237, 242, 249, 0.94) !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
@@ -168,6 +169,7 @@ html.light .bg-\[\#0b1224\]\/90,
 html.light .bg-\[\#0b1121\]\/90,
 html.light .bg-\[\#0b1121\]\/85,
 html.light .bg-\[\#060b18\],
+html.light .bg-\[\#060b18\]\/90,
 html.light .bg-slate-950,
 html.light .bg-slate-950\/95,
 html.light .bg-slate-950\/90,

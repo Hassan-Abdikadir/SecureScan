@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { Menu, X, Sun, Moon, ArrowRight, Github, ShieldCheck } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Menu, X, Sun, Moon, ArrowRight, ArrowUp, Github, ShieldCheck } from 'lucide-react'
 import { useLang } from '../context/LanguageContext'
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
@@ -8,9 +8,38 @@ import { cn } from '../lib/cn'
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [showTopBtn, setShowTopBtn] = useState(false)
+  const { pathname } = useLocation()
   const { lang, toggleLang } = useLang()
   const { theme, toggleTheme } = useTheme()
   const { user } = useAuth()
+
+  // Auto scroll-to-top & dynamic browser tab title on route change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setMobileOpen(false)
+    const titles: Record<string, string> = {
+      '/': 'SecureScan PRO — Scan • Analyze • Secure | Hassan Abdikadir',
+      '/features': 'Features — SecureScan PRO | Defensive Security Engines',
+      '/pricing': 'Pricing & FAQ — SecureScan PRO | Plans & Licensing',
+      '/security': 'Security & Ethics — SecureScan PRO | Zero-Intrusion Methodology',
+      '/about': 'About & Contact — SecureScan PRO | Hassan Abdikadir',
+    }
+    document.title = titles[pathname] || 'SecureScan PRO — Hassan Abdikadir'
+  }, [pathname])
+
+  // Cyber reading scroll-progress & floating back-to-top button
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollTop = window.scrollY
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      setScrollProgress(docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0)
+      setShowTopBtn(scrollTop > 420)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const links = [
     { to: '/', label: lang === 'so' ? 'Hoyga' : 'Home', end: true },
@@ -24,6 +53,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     <div className="cyber-grid min-h-screen bg-[#050914] text-slate-100">
       {/* Floating Frosted Glass Navbar */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#060c1b]/80 backdrop-blur-xl">
+        {/* Scroll Progress Bar */}
+        <div
+          className="h-[2px] bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 transition-all duration-150"
+          style={{ width: `${scrollProgress}%` }}
+        />
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link to="/" className="group flex items-center gap-3">
             <div className="h-10 w-10 overflow-hidden rounded-xl border border-cyan-400/40 bg-slate-950 shadow-[0_0_24px_-4px_rgba(6,182,212,0.55)] transition group-hover:scale-105">
@@ -231,6 +265,18 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {/* Floating Back-to-Top Button */}
+      {showTopBtn && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top"
+          className="fixed bottom-6 right-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/45 bg-slate-950/90 text-cyan-300 shadow-[0_10px_30px_-8px_rgba(6,182,212,0.7)] backdrop-blur-md transition hover:-translate-y-0.5 hover:border-emerald-400/60 hover:text-emerald-300"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
+      )}
     </div>
   )
 }
