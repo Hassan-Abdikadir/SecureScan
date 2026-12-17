@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: ./backend
+    container_name: securescan-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./data/securescan.db
+      - ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8080,http://localhost
+      - ALLOW_PRIVATE_NETWORKS=false
+    volumes:
+      - securescan_data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: securescan-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  securescan_data:
