@@ -1,13 +1,32 @@
-import { Suspense, lazy } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Suspense, lazy, type ReactNode } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { ScanProvider } from './context/ScanContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { Layout } from './components/Layout'
+import { PublicLayout } from './components/PublicLayout'
 import { LoginPage } from './pages/LoginPage'
 
+// Public Website Pages (lazy-loaded)
+const LandingHomePage = lazy(() =>
+  import('./pages/LandingHomePage').then((m) => ({ default: m.LandingHomePage })),
+)
+const LandingFeaturesPage = lazy(() =>
+  import('./pages/LandingFeaturesPage').then((m) => ({ default: m.LandingFeaturesPage })),
+)
+const LandingPricingPage = lazy(() =>
+  import('./pages/LandingPricingPage').then((m) => ({ default: m.LandingPricingPage })),
+)
+const LandingSecurityPage = lazy(() =>
+  import('./pages/LandingSecurityPage').then((m) => ({ default: m.LandingSecurityPage })),
+)
+const LandingAboutPage = lazy(() =>
+  import('./pages/LandingAboutPage').then((m) => ({ default: m.LandingAboutPage })),
+)
+
+// Authenticated Command Center Pages (lazy-loaded)
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 )
@@ -51,7 +70,7 @@ function PageLoader() {
   )
 }
 
-function AuthenticatedApp() {
+function ProtectedShell({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
 
   if (loading) {
@@ -64,32 +83,23 @@ function AuthenticatedApp() {
   }
 
   if (!user) {
-    return <LoginPage />
+    return <Navigate to="/login" replace />
   }
 
   return (
-    <BrowserRouter>
-      <ScanProvider>
-        <Layout>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/headers" element={<HeadersPage />} />
-              <Route path="/ssl" element={<SslTlsPage />} />
-              <Route path="/api-endpoints" element={<ApiEndpointsPage />} />
-              <Route path="/vulnerabilities" element={<VulnerabilitiesPage />} />
-              <Route path="/recommendations" element={<RecommendationsPage />} />
-              <Route path="/watchlist" element={<WatchlistPage />} />
-              <Route path="/history" element={<HistoryPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/scan" element={<NewScanPage />} />
-              <Route path="/reports/:scanId" element={<ReportPage />} />
-            </Routes>
-          </Suspense>
-        </Layout>
-      </ScanProvider>
-    </BrowserRouter>
+    <ScanProvider>
+      <Layout>
+        <Suspense fallback={<PageLoader />}>{children}</Suspense>
+      </Layout>
+    </ScanProvider>
   )
+}
+
+function LoginRoute() {
+  const { user, loading } = useAuth()
+  if (loading) return <PageLoader />
+  if (user) return <Navigate to="/dashboard" replace />
+  return <LoginPage />
 }
 
 export function App() {
@@ -97,7 +107,34 @@ export function App() {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
-          <AuthenticatedApp />
+          <BrowserRouter>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {/* 5 Public Website Pages */}
+                <Route path="/" element={<PublicLayout><LandingHomePage /></PublicLayout>} />
+                <Route path="/features" element={<PublicLayout><LandingFeaturesPage /></PublicLayout>} />
+                <Route path="/pricing" element={<PublicLayout><LandingPricingPage /></PublicLayout>} />
+                <Route path="/security" element={<PublicLayout><LandingSecurityPage /></PublicLayout>} />
+                <Route path="/about" element={<PublicLayout><LandingAboutPage /></PublicLayout>} />
+                <Route path="/login" element={<LoginRoute />} />
+
+                {/* 9 Authenticated Command Center Pages */}
+                <Route path="/dashboard" element={<ProtectedShell><DashboardPage /></ProtectedShell>} />
+                <Route path="/headers" element={<ProtectedShell><HeadersPage /></ProtectedShell>} />
+                <Route path="/ssl" element={<ProtectedShell><SslTlsPage /></ProtectedShell>} />
+                <Route path="/api-endpoints" element={<ProtectedShell><ApiEndpointsPage /></ProtectedShell>} />
+                <Route path="/vulnerabilities" element={<ProtectedShell><VulnerabilitiesPage /></ProtectedShell>} />
+                <Route path="/recommendations" element={<ProtectedShell><RecommendationsPage /></ProtectedShell>} />
+                <Route path="/watchlist" element={<ProtectedShell><WatchlistPage /></ProtectedShell>} />
+                <Route path="/history" element={<ProtectedShell><HistoryPage /></ProtectedShell>} />
+                <Route path="/settings" element={<ProtectedShell><SettingsPage /></ProtectedShell>} />
+                <Route path="/scan" element={<ProtectedShell><NewScanPage /></ProtectedShell>} />
+                <Route path="/reports/:scanId" element={<ProtectedShell><ReportPage /></ProtectedShell>} />
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>

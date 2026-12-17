@@ -87,7 +87,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const vulnCount = activeReport?.findings.length ?? 0
 
   const navItems = [
-    { to: '/', label: t('nav_overview'), icon: Shield, end: true },
+    { to: '/dashboard', label: t('nav_overview'), icon: Shield, end: true },
     { to: '/headers', label: t('nav_headers'), icon: FileCode2 },
     { to: '/ssl', label: t('nav_ssl'), icon: Lock },
     { to: '/api-endpoints', label: t('nav_api'), icon: Network },

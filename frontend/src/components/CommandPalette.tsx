@@ -42,7 +42,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const commands = useMemo(() => {
     const base = [
-      { id: 'p-overview', group: 'Pages', label: t('nav_overview'), icon: Shield, run: () => navigate('/') },
+      { id: 'p-overview', group: 'Pages', label: t('nav_overview'), icon: Shield, run: () => navigate('/dashboard') },
       { id: 'p-headers', group: 'Pages', label: t('nav_headers'), icon: FileCode2, run: () => navigate('/headers') },
       { id: 'p-ssl', group: 'Pages', label: t('nav_ssl'), icon: Lock, run: () => navigate('/ssl') },
       { id: 'p-api', group: 'Pages', label: t('nav_api'), icon: Network, run: () => navigate('/api-endpoints') },
@@ -93,7 +93,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         icon: Globe,
         run: () => {
           void selectScan(s.id)
-          navigate('/')
+          navigate('/dashboard')
         },
       })),
     ]

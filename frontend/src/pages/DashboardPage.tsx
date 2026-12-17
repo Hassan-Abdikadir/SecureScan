@@ -42,7 +42,7 @@ const CAPABILITY_PILLARS = [
     title: 'Security Assessment',
     desc: 'Weighted 0–100 posture scoring & letter grading',
     icon: ShieldCheck,
-    to: '/',
+    to: '/dashboard',
     accent: 'text-sky-300 border-sky-400/30 bg-sky-500/10',
   },
   {

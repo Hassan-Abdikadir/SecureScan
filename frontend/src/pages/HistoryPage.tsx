@@ -195,7 +195,7 @@ export function HistoryPage() {
 
   const handleLoadActive = async (id: string) => {
     await selectScan(id)
-    navigate('/')
+    navigate('/dashboard')
   }
 
   return (
