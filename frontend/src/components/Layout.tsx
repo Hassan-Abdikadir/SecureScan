@@ -19,11 +19,16 @@ import {
   FileDown,
   LogOut,
   Command,
+  Sun,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import { useScans } from '../context/ScanContext'
+import { useTheme } from '../context/ThemeContext'
 import { exportExecutivePdf } from '../utils/pdfReport'
 import { RunScanModal } from './RunScanModal'
 import { CommandPalette } from './CommandPalette'
@@ -32,8 +37,20 @@ import { cn } from '../lib/cn'
 export function Layout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    return localStorage.getItem('securescan_sidebar_collapsed') === 'true'
+  })
   const { user, logout } = useAuth()
   const { lang, toggleLang, t } = useLang()
+  const { theme, toggleTheme } = useTheme()
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      localStorage.setItem('securescan_sidebar_collapsed', String(next))
+      return next
+    })
+  }
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -69,31 +86,58 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/settings', label: t('nav_settings'), icon: Settings },
   ]
 
-  const SidebarContent = (
-    <div className="flex h-full flex-col justify-between overflow-y-auto bg-[#080e1d]/95 px-4 py-4 backdrop-blur-xl">
+  const renderSidebarContent = (collapsed: boolean) => (
+    <div
+      className={cn(
+        'flex h-full flex-col justify-between overflow-y-auto bg-[#080e1d]/95 py-4 backdrop-blur-xl transition-all duration-300',
+        collapsed ? 'px-2.5' : 'px-4',
+      )}
+    >
       <div>
-        {/* Brand Logo Header */}
-        <NavLink
-          to="/"
-          onClick={() => setMobileOpen(false)}
-          className="group mb-5 flex items-center gap-3 px-1.5"
+        {/* Brand Logo Header + Collapse Button */}
+        <div
+          className={cn(
+            'mb-5 flex items-center',
+            collapsed ? 'flex-col gap-3' : 'justify-between gap-2 px-1',
+          )}
         >
-          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-cyan-400/40 bg-slate-950 shadow-[0_0_24px_-4px_rgba(6,182,212,0.55)] transition group-hover:scale-105">
-            <img
-              src="/images/SecureScan.png"
-              alt="SecureScan Logo"
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <div className="min-w-0">
-            <span className="block bg-gradient-to-r from-white via-sky-300 to-emerald-400 bg-clip-text font-display text-lg font-extrabold tracking-tight text-transparent">
-              SecureScan
-            </span>
-            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cyan-300">
-              DEFENSIVE TELEMETRY
-            </p>
-          </div>
-        </NavLink>
+          <NavLink
+            to="/"
+            onClick={() => setMobileOpen(false)}
+            className="group flex min-w-0 items-center gap-3"
+          >
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-cyan-400/40 bg-slate-950 shadow-[0_0_24px_-4px_rgba(6,182,212,0.55)] transition group-hover:scale-105">
+              <img
+                src="/images/SecureScan.png"
+                alt="SecureScan Logo"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <span className="block truncate bg-gradient-to-r from-white via-sky-300 to-emerald-400 bg-clip-text font-display text-lg font-extrabold tracking-tight text-transparent">
+                  SecureScan
+                </span>
+                <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-300">
+                  DEFENSIVE TELEMETRY
+                </p>
+              </div>
+            )}
+          </NavLink>
+
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden rounded-lg border border-white/15 bg-slate-900/80 p-1.5 text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-300 lg:inline-flex"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-4 w-4" />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" />
+            )}
+          </button>
+        </div>
 
         {/* Sidebar Nav Links */}
         <nav className="space-y-1">
@@ -102,10 +146,12 @@ export function Layout({ children }: { children: ReactNode }) {
               key={to}
               to={to}
               end={end}
+              title={collapsed ? label : undefined}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'group relative flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13.5px] font-semibold transition-all duration-200',
+                  'group relative flex items-center rounded-xl py-2.5 text-[13.5px] font-semibold transition-all duration-200',
+                  collapsed ? 'justify-center px-2' : 'justify-between px-3.5',
                   isActive
                     ? 'text-white'
                     : 'text-slate-300 hover:bg-white/[0.05] hover:text-white',
@@ -124,16 +170,19 @@ export function Layout({ children }: { children: ReactNode }) {
                   <span className="relative z-10 flex items-center gap-3">
                     <Icon
                       className={cn(
-                        'h-4 w-4 transition-colors',
+                        'h-4 w-4 shrink-0 transition-colors',
                         isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-cyan-300',
                       )}
                     />
-                    <span>{label}</span>
+                    {!collapsed && <span className="truncate">{label}</span>}
                   </span>
-                  {typeof badge === 'number' && badge > 0 && (
+                  {!collapsed && typeof badge === 'number' && badge > 0 && (
                     <span className="relative z-10 rounded-full border border-cyan-400/40 bg-cyan-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-cyan-200">
                       {badge}
                     </span>
+                  )}
+                  {collapsed && typeof badge === 'number' && badge > 0 && (
+                    <span className="absolute right-1.5 top-1.5 z-10 h-2 w-2 rounded-full bg-cyan-400" />
                   )}
                 </>
               )}
@@ -142,38 +191,57 @@ export function Layout({ children }: { children: ReactNode }) {
         </nav>
       </div>
 
-      {/* Bottom Defensive Scope Card — always clearly visible */}
+      {/* Bottom Defensive Scope Card & User Controls */}
       <div className="mt-4 space-y-2.5 pt-3">
-        <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-b from-emerald-500/[0.08] to-slate-950/90 p-3.5">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5">
+        {!collapsed ? (
+          <>
+            <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-b from-emerald-500/[0.08] to-slate-950/90 p-3.5">
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                </span>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+                  {t('defensive_scope')}
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                {t('defensive_desc')}
+              </p>
+            </div>
+            <div className="px-2 text-center font-mono text-[11px] text-slate-400">
+              Crafted by{' '}
+              <span className="bg-gradient-to-r from-sky-300 to-emerald-300 bg-clip-text font-bold text-transparent">
+                Hassan Abdikadir
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="flex justify-center" title={t('defensive_scope')}>
+            <span className="relative flex h-3 w-3">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-            </span>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-300">
-              {t('defensive_scope')}
+              <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
             </span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-            {t('defensive_desc')}
-          </p>
-        </div>
-        <div className="px-2 text-center font-mono text-[11px] text-slate-400">
-          Crafted by{' '}
-          <span className="bg-gradient-to-r from-sky-300 to-emerald-300 bg-clip-text font-bold text-transparent">
-            Hassan Abdikadir
-          </span>
-        </div>
+        )}
+
         {user && (
-          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2">
-            <div className="min-w-0">
-              <div className="truncate text-xs font-bold text-white">{user.full_name}</div>
-              <div className="font-mono text-[10px] uppercase text-cyan-300">{user.role}</div>
-            </div>
+          <div
+            className={cn(
+              'flex items-center rounded-xl border border-white/10 bg-slate-950/80 py-2',
+              collapsed ? 'justify-center px-1.5' : 'justify-between px-3',
+            )}
+          >
+            {!collapsed && (
+              <div className="min-w-0">
+                <div className="truncate text-xs font-bold text-white">{user.full_name}</div>
+                <div className="font-mono text-[10px] uppercase text-cyan-300">{user.role}</div>
+              </div>
+            )}
             <button
               type="button"
               onClick={logout}
-              title="Sign out"
+              title={`Sign out (${user.full_name})`}
               className="rounded-lg border border-white/10 p-1.5 text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -186,9 +254,14 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="cyber-grid flex min-h-screen bg-[#050914] text-slate-100">
-      {/* Desktop Fixed Sidebar */}
-      <aside className="no-print hidden w-64 shrink-0 border-r border-white/[0.08] lg:sticky lg:top-0 lg:block lg:h-screen">
-        {SidebarContent}
+      {/* Desktop Collapsible Sidebar */}
+      <aside
+        className={cn(
+          'no-print hidden shrink-0 border-r border-white/[0.08] transition-all duration-300 lg:sticky lg:top-0 lg:block lg:h-screen',
+          sidebarCollapsed ? 'w-[78px]' : 'w-64',
+        )}
+      >
+        {renderSidebarContent(sidebarCollapsed)}
       </aside>
 
       {/* Mobile Drawer */}
@@ -205,7 +278,7 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               <X className="h-5 w-5" />
             </button>
-            {SidebarContent}
+            {renderSidebarContent(false)}
           </div>
         </div>
       )}
@@ -250,6 +323,18 @@ export function Layout({ children }: { children: ReactNode }) {
                 >
                   <Command className="h-3.5 w-3.5 text-cyan-300" />
                   <span className="hidden sm:inline">Ctrl+K</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2.5 font-mono text-xs font-semibold text-amber-300 transition hover:border-cyan-400/50"
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="h-4 w-4 text-amber-300" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-sky-600" />
+                  )}
                 </button>
                 <button
                   type="button"

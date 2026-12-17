@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { ScanProvider } from './context/ScanContext'
+import { ThemeProvider } from './context/ThemeContext'
 import { Layout } from './components/Layout'
 import { LoginPage } from './pages/LoginPage'
 
@@ -93,11 +94,13 @@ function AuthenticatedApp() {
 
 export function App() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <AuthenticatedApp />
-      </AuthProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <AuthenticatedApp />
+        </AuthProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   )
 }
 

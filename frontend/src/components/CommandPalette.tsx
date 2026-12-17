@@ -16,10 +16,13 @@ import {
   Languages,
   Sparkles,
   Globe,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useScans } from '../context/ScanContext'
 import { useLang } from '../context/LanguageContext'
+import { useTheme } from '../context/ThemeContext'
 import { api } from '../services/api'
 import { exportExecutivePdf } from '../utils/pdfReport'
 import { cn } from '../lib/cn'
@@ -33,6 +36,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate()
   const { scans, activeReport, selectScan, openScanModal, refreshScans } = useScans()
   const { lang, toggleLang, t } = useLang()
+  const { theme, toggleTheme } = useTheme()
   const [query, setQuery] = useState('')
   const [activeIdx, setActiveIdx] = useState(0)
 
@@ -48,6 +52,13 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       { id: 'p-history', group: 'Pages', label: t('nav_history'), icon: History, run: () => navigate('/history') },
       { id: 'p-settings', group: 'Pages', label: t('nav_settings'), icon: Settings, run: () => navigate('/settings') },
       { id: 'a-scan', group: 'Actions', label: t('run_scan'), icon: Radar, run: () => openScanModal() },
+      {
+        id: 'a-theme',
+        group: 'Actions',
+        label: `Switch Theme (${theme === 'dark' ? 'Light Mode' : 'Dark Mode'})`,
+        icon: theme === 'dark' ? Sun : Moon,
+        run: () => toggleTheme(),
+      },
       {
         id: 'a-lang',
         group: 'Actions',
@@ -92,7 +103,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     return base.filter(
       (c) => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q),
     )
-  }, [query, navigate, openScanModal, toggleLang, lang, t, activeReport, scans, selectScan, refreshScans])
+  }, [query, navigate, openScanModal, toggleLang, lang, t, theme, toggleTheme, activeReport, scans, selectScan, refreshScans])
 
   useEffect(() => {
     setActiveIdx(0)

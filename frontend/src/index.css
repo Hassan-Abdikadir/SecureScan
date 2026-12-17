@@ -7,6 +7,10 @@
     color-scheme: dark;
   }
 
+  html.light {
+    color-scheme: light;
+  }
+
   body {
     font-family: 'Inter', 'Outfit', 'Segoe UI', Arial, Tahoma, Geneva, Verdana, sans-serif;
     background-color: #050914;
@@ -15,6 +19,15 @@
       radial-gradient(ellipse 60% 40% at 95% 15%, rgba(16, 185, 129, 0.10), transparent 60%);
     min-height: 100vh;
     color: #f1f5f9;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  html.light body {
+    background-color: #f4f7fb;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.10), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 95% 15%, rgba(16, 185, 129, 0.08), transparent 60%);
+    color: #0f172a;
   }
 
   h1,
@@ -31,11 +44,65 @@
   }
 }
 
+/* ============================================================
+   CUSTOM SLEEK CYBER SCROLLBARS (Sidebar, Pages, Tables, Code)
+   ============================================================ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.35) rgba(8, 14, 29, 0.6);
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(8, 14, 29, 0.55);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.55) 0%, rgba(16, 185, 129, 0.55) 100%);
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.2);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.9) 0%, rgba(16, 185, 129, 0.9) 100%);
+}
+
+html.light * {
+  scrollbar-color: rgba(14, 165, 233, 0.45) rgba(226, 232, 240, 0.7);
+}
+
+html.light *::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.65);
+}
+
+html.light *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.55) 0%, rgba(16, 185, 129, 0.55) 100%);
+  border: 1px solid rgba(14, 165, 233, 0.15);
+}
+
+html.light *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(2, 132, 199, 0.85) 0%, rgba(5, 150, 105, 0.85) 100%);
+}
+
+/* ============================================================
+   CYBER GRID & GLASS PANELS
+   ============================================================ */
 .cyber-grid {
   background-size: 40px 40px;
   background-image:
     linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+}
+
+html.light .cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
 }
 
 .glass-panel {
@@ -58,6 +125,183 @@
   box-shadow:
     0 24px 60px -22px rgba(6, 182, 212, 0.2),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+}
+
+/* ============================================================
+   EXECUTIVE LIGHT MODE — APPLIES CLEANLY TO ALL 9 PAGES
+   ============================================================ */
+html.light .glass-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.98) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow:
+    0 12px 32px -16px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+}
+
+html.light .glass-panel-hover:hover {
+  border-color: rgba(14, 165, 233, 0.45);
+  box-shadow:
+    0 18px 40px -16px rgba(14, 165, 233, 0.2),
+    inset 0 1px 0 0 rgba(255, 255, 255, 1);
+}
+
+/* Main dark canvases -> Crisp light surfaces */
+html.light .bg-\[\#050914\],
+html.light .bg-\[\#060c1b\]\/85,
+html.light .bg-\[\#080e1d\]\/95,
+html.light .bg-\[\#070d1c\] {
+  background-color: #f4f7fb !important;
+}
+
+html.light aside > div {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+html.light header {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+html.light .bg-\[\#0b1224\]\/95,
+html.light .bg-\[\#0b1224\]\/90,
+html.light .bg-\[\#0b1121\]\/90,
+html.light .bg-\[\#0b1121\]\/85,
+html.light .bg-\[\#060b18\],
+html.light .bg-slate-950,
+html.light .bg-slate-950\/95,
+html.light .bg-slate-950\/90,
+html.light .bg-slate-950\/85,
+html.light .bg-slate-950\/80,
+html.light .bg-slate-950\/75,
+html.light .bg-slate-950\/70,
+html.light .bg-slate-950\/60,
+html.light .bg-slate-900,
+html.light .bg-slate-900\/90,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/70 {
+  background-color: #ffffff !important;
+}
+
+/* Keep dark code/terminal blocks crisp dark for syntax readability */
+html.light pre,
+html.light .bg-\[\#040710\] {
+  background-color: #0b1224 !important;
+  color: #6ee7b7 !important;
+}
+
+html.light pre *,
+html.light .bg-\[\#040710\] .text-emerald-300 {
+  color: #6ee7b7 !important;
+}
+
+html.light .bg-\[\#040710\] .text-cyan-300 {
+  color: #67e8f9 !important;
+}
+
+html.light .bg-\[\#040710\] .text-slate-200 {
+  color: #e2e8f0 !important;
+}
+
+html.light .bg-\[\#040710\] .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+/* Light mode borders & dividers */
+html.light [class*="border-white\/"] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light [class*="divide-white\/"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light .bg-slate-800 {
+  background-color: #e2e8f0 !important;
+}
+
+/* Light mode text hierarchy */
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300 {
+  color: #475569 !important;
+}
+
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Keep gradient headings readable and vibrant in Light Mode */
+html.light .bg-clip-text.text-transparent {
+  background-image: linear-gradient(90deg, #0f172a 0%, #0284c7 52%, #059669 100%) !important;
+  color: transparent !important;
+}
+
+/* Deepen bright pastel accents for crisp contrast on white */
+html.light .text-cyan-300,
+html.light .text-cyan-200,
+html.light .text-cyan-100 {
+  color: #0369a1 !important;
+}
+
+html.light .text-emerald-300,
+html.light .text-emerald-200,
+html.light .text-emerald-100 {
+  color: #047857 !important;
+}
+
+html.light .text-sky-300,
+html.light .text-sky-200 {
+  color: #0284c7 !important;
+}
+
+html.light .text-violet-300,
+html.light .text-violet-200 {
+  color: #6d28d9 !important;
+}
+
+html.light .text-amber-300,
+html.light .text-amber-200,
+html.light .text-amber-100 {
+  color: #b45309 !important;
+}
+
+html.light .text-orange-300,
+html.light .text-orange-200 {
+  color: #c2410c !important;
+}
+
+html.light .text-rose-300,
+html.light .text-rose-200,
+html.light .text-rose-100 {
+  color: #be123c !important;
+}
+
+/* Inputs & selects in Light Mode */
+html.light input,
+html.light select,
+html.light textarea {
+  color: #0f172a !important;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Primary gradient CTA buttons keep dark crisp text */
+html.light .text-slate-950 {
+  color: #020617 !important;
 }
 
 @media print {
