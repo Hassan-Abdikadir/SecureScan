@@ -1,4 +1,4 @@
-# SecureScan — 1-Click Local Launcher (Backend + Frontend)
+﻿# SecureScan — 1-Click Local Launcher (Backend + Frontend)
 # Engineered by Hassan Abdikadir
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -11,7 +11,11 @@ Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$ba
 Write-Host "Starting SecureScan Frontend (React + Vite on port 5173)..." -ForegroundColor Green
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$frontendDir'; npm run dev"
 
+Start-Sleep -Seconds 3
+Start-Process "http://localhost:5173/"
+
 Write-Host ""
-Write-Host "SecureScan is launching!" -ForegroundColor Yellow
-Write-Host "  Web App  : http://localhost:5173"
-Write-Host "  API Docs : http://localhost:8000/docs"
+Write-Host "SecureScan PRO is now open in your browser!" -ForegroundColor Yellow
+Write-Host "  Public Website : http://localhost:5173/"
+Write-Host "  Command Center : http://localhost:5173/dashboard"
+Write-Host "  API Docs       : http://localhost:8000/docs"

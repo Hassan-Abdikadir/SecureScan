@@ -12,11 +12,12 @@ start "SecureScan Frontend (Port 5173)" cmd /k "cd /d "%~dp0frontend" && npm run
 echo Waiting for servers to start...
 timeout /t 4 /nobreak >nul
 
-start http://localhost:5173
+start http://localhost:5173/
 echo.
-echo SecureScan PRO is now open in your browser!
-echo   Web App  : http://localhost:5173
-echo   API Docs : http://localhost:8000/docs
-echo   Login    : admin@securescan.local / SecureScan@2026
+echo SecureScan PRO Website is now open in your browser!
+echo   Public Website : http://localhost:5173/
+echo   Command Center : http://localhost:5173/dashboard
+echo   API Docs       : http://localhost:8000/docs
+echo   Login          : admin@securescan.local / SecureScan@2026
 echo.
 pause

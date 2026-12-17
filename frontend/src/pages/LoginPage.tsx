@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Lock, Mail, User, ShieldCheck, AlertCircle, Loader2, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Lock, Mail, User, ShieldCheck, AlertCircle, Loader2, Sparkles, ArrowLeft } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 
@@ -40,10 +41,18 @@ export function LoginPage() {
         <div className="relative flex flex-col justify-between bg-[#070d1c] p-8 lg:col-span-6">
           <div className="pointer-events-none absolute -left-20 -top-20 h-60 w-60 rounded-full bg-cyan-500/15 blur-3xl" />
           <div className="relative space-y-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-cyan-200">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
-              Defensive Security Suite
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition hover:border-cyan-400/40 hover:text-cyan-200"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to Website
+              </Link>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-cyan-200">
+                <Sparkles className="h-3 w-3 text-emerald-300" />
+                Defensive Suite
+              </span>
+            </div>
 
             <div className="overflow-hidden rounded-2xl border border-cyan-400/25 shadow-[0_20px_60px_-20px_rgba(6,182,212,0.5)]">
               <img
