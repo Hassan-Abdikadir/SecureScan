@@ -24,7 +24,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import { useScans } from '../context/ScanContext'
@@ -40,7 +40,19 @@ export function Layout({ children }: { children: ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     return localStorage.getItem('securescan_sidebar_collapsed') === 'true'
   })
+  const [hoveredTip, setHoveredTip] = useState<{
+    label: string
+    badge?: number
+    top: number
+  } | null>(null)
   const { user, logout } = useAuth()
+
+  const showTip = (e: React.MouseEvent<HTMLElement>, label: string, badge?: number) => {
+    if (!sidebarCollapsed) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    setHoveredTip({ label, badge, top: rect.top + rect.height / 2 })
+  }
+  const hideTip = () => setHoveredTip(null)
   const { lang, toggleLang, t } = useLang()
   const { theme, toggleTheme } = useTheme()
 
@@ -127,8 +139,13 @@ export function Layout({ children }: { children: ReactNode }) {
 
           <button
             type="button"
-            onClick={toggleSidebar}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() => {
+              hideTip()
+              toggleSidebar()
+            }}
+            onMouseEnter={(e) => showTip(e, collapsed ? 'Expand Sidebar' : 'Collapse Sidebar')}
+            onMouseLeave={hideTip}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className="hidden rounded-lg border border-white/15 bg-slate-900/80 p-1.5 text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-300 lg:inline-flex"
           >
             {collapsed ? (
@@ -146,8 +163,13 @@ export function Layout({ children }: { children: ReactNode }) {
               key={to}
               to={to}
               end={end}
-              title={collapsed ? label : undefined}
-              onClick={() => setMobileOpen(false)}
+              aria-label={label}
+              onMouseEnter={(e) => showTip(e, label, badge)}
+              onMouseLeave={hideTip}
+              onClick={() => {
+                hideTip()
+                setMobileOpen(false)
+              }}
               className={({ isActive }) =>
                 cn(
                   'group relative flex items-center rounded-xl py-2.5 text-[13.5px] font-semibold transition-all duration-200',
@@ -217,7 +239,11 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           </>
         ) : (
-          <div className="flex justify-center" title={t('defensive_scope')}>
+          <div
+            className="flex justify-center py-1"
+            onMouseEnter={(e) => showTip(e, t('defensive_scope'))}
+            onMouseLeave={hideTip}
+          >
             <span className="relative flex h-3 w-3">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
@@ -241,7 +267,9 @@ export function Layout({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={logout}
-              title={`Sign out (${user.full_name})`}
+              onMouseEnter={(e) => showTip(e, `Sign Out (${user.full_name})`)}
+              onMouseLeave={hideTip}
+              aria-label="Sign out"
               className="rounded-lg border border-white/10 p-1.5 text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -450,6 +478,30 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <RunScanModal />
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
+
+      {/* Custom Floating Sidebar Tooltip (zero clipping, replaces default browser title) */}
+      <AnimatePresence>
+        {sidebarCollapsed && hoveredTip && (
+          <motion.div
+            initial={{ opacity: 0, x: -6, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -4, scale: 0.96 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
+            style={{ top: hoveredTip.top }}
+            className="sidebar-tooltip pointer-events-none fixed left-[88px] z-50 hidden -translate-y-1/2 items-center gap-2 rounded-xl border border-cyan-400/45 bg-[#0a1224]/95 px-3.5 py-2 shadow-[0_12px_32px_-8px_rgba(6,182,212,0.55)] backdrop-blur-xl lg:flex"
+          >
+            <span className="absolute -left-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-b border-l border-cyan-400/45 bg-[#0a1224]" />
+            <span className="whitespace-nowrap font-display text-[13px] font-bold text-white">
+              {hoveredTip.label}
+            </span>
+            {typeof hoveredTip.badge === 'number' && hoveredTip.badge > 0 && (
+              <span className="rounded-full border border-cyan-400/40 bg-cyan-500/20 px-2 py-0.5 font-mono text-[10.5px] font-bold text-cyan-200">
+                {hoveredTip.badge}
+              </span>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
